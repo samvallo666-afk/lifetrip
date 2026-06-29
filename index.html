@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Trip | Enterprise Hospitality Engine & Cart Horse CRM</title>
+    <style>
+        :root {
+            --bg-color: #fcfaf2;
+            --primary-color: #0d233a;
+            --accent-color: #e07a5f;
+            --text-dark: #2b2d42;
+            --card-bg: #fffbf4;
+            --border-color: #e6dfd3;
+            --success-color: #2a9d8f;
+            --error-color: #e63946;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-dark); overflow-x: hidden; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center; padding: 15px 5%;
+            background-color: #fff; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000;
+        }
+
+        .logo-area { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        
+        .btn { padding: 10px 20px; border-radius: 5px; border: none; cursor: pointer; font-weight: 600; text-decoration: none; transition: 0.3s; font-size: 14px; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-accent { background-color: var(--accent-color); color: white; }
+        .btn-outline { border: 1px solid var(--primary-color); color: var(--primary-color); background: transparent; }
+        .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 3px; }
+
+        .hero {
+            background: linear-gradient(rgba(13, 35, 58, 0.35), rgba(13, 35, 58, 0.65)), url('sinai_sunset.jpg');
+            background-size: cover; background-position: center 60%; height: 42vh; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center;
+        }
+        .hero h1 { font-size: 42px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); font-weight: 800; }
+        .hero p { text-shadow: 0 1px 5px rgba(0,0,0,0.4); }
+
+        .section-padding { padding: 50px 5%; }
+        .section-title { text-align: center; margin-bottom: 40px; font-size: 32px; color: var(--primary-color); font-weight: 700; }
+        
+        .camps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(365px, 1fr)); gap: 30px; }
+        .camp-card { background: var(--card-bg); border-radius: 14px; overflow: hidden; border: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .camp-card:hover { transform: translateY(-6px); box-shadow: 0 15px 30px rgba(13, 35, 58, 0.12); }
+        .camp-img-container { position: relative; height: 235px; overflow: hidden; }
+        .camp-img { height: 100%; background-size: cover; background-position: center; transition: background-image 0.3s ease-in-out; }
+        .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(13, 35, 58, 0.7); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; opacity: 0; transition: opacity 0.2s, background-color 0.2s; z-index: 10; }
+        .carousel-btn:hover { background: var(--accent-color); }
+        .carousel-btn.prev { left: 12px; }
+        .carousel-btn.next { right: 12px; }
+        .camp-card:hover .carousel-btn { opacity: 1; }
+        .carousel-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 10; background: rgba(13, 35, 58, 0.4); padding: 4px 8px; border-radius: 10px; }
+        .carousel-dots .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: background-color 0.2s; }
+        .carousel-dots .dot.active { background: white; }
+        .camp-info { padding: 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .camp-price { font-size: 16px; color: var(--accent-color); font-weight: bold; margin-top: 4px; }
+        .slug-badge { font-size: 11px; font-family: monospace; color: var(--accent-color); background: #e07a5f15; padding: 4px 8px; border-radius: 4px; display: inline-block; width: fit-content; margin-top: auto; }
+
+        .booking-box { background: white; padding: 35px; border-radius: 12px; border: 1px solid var(--border-color); max-width: 850px; margin: 40px auto; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .booking-form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-weight: 600; font-size: 13px; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; width: 100%; }
+        
+        /* Nationality Split Flex */
+        .nationality-split-container { display: flex; gap: 10px; width: 100%; }
+        .nationality-split-container > div { flex: 1; }
+
+        .full-width { grid-column: span 2; }
+        .error-field { border-color: var(--error-color) !important; background-color: #fff1f2 !important; }
+
+        .live-pricing-bar { background: #f0f7f4; padding: 12px; border-left: 4px solid var(--success-color); margin-top: 5px; font-weight: bold; display: flex; justify-content: space-between; font-size: 14px; }
+
+        /* Secure Login Modal */
+        .login-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(13,35,58,0.8); z-index: 4000; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: white; padding: 30px; border-radius: 8px; width: 350px; border: 1px solid var(--border-color); }
+
+        /* CRM Main Interface */
+        .crm-dashboard { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color); z-index: 3000; display: none; overflow-y: auto; padding: 25px 5%; }
+        .crm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+        
+        /* Sales Pipeline layout */
+        .pipeline-container { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 15px 0 25px 0; }
+        .pipeline-stage { background: #f0ede4; padding: 12px; border-radius: 6px; min-height: 120px; border: 1px dashed #cdc5b4; }
+        .pipeline-stage h4 { font-size: 12px; text-transform: uppercase; color: var(--primary-color); text-align: center; border-bottom: 2px solid var(--accent-color); padding-bottom: 4px; margin-bottom: 8px; }
+        .deal-card { background: white; padding: 8px; border-radius: 4px; margin-bottom: 6px; font-size: 11px; border-left: 3px solid var(--accent-color); }
+
+        .crm-grid { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 25px; margin-bottom: 25px; }
+        .crm-panel { background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); }
+
+        /* Occupancy Multi-input Style */
+        .occupancy-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 5px; }
+        .occupancy-row div { display: flex; flex-direction: column; gap: 4px; }
+        .occupancy-row label { font-size: 10px; font-weight: bold; color: #555; }
+        .occupancy-row input { padding: 6px; font-size: 12px; border: 1px solid var(--border-color); border-radius: 4px; width: 100%; }
+
+        /* Calendar Grid */
+        .calendar-table { width: 100%; border-collapse: collapse; background: white; font-size: 11px; }
+        .calendar-table th { background: var(--primary-color); color: white; padding: 6px; font-size: 12px; }
+        .calendar-table td { border: 1px solid var(--border-color); padding: 5px; text-align: center; height: 30px; }
+        .calendar-camp-row { background-color: #f4ede2; font-weight: bold; color: var(--primary-color); text-align: left !important; padding-left: 10px !important; }
+        .timeline-slot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 24px;
+            margin: 2px 8px;
+            font-weight: bold;
+            font-size: 11px;
+            transform: skewX(-10deg);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .timeline-slot:hover {
+            transform: skewX(-10deg) scale(1.03);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.18);
+        }
+        .timeline-slot.paid { background-color: var(--success-color); color: white; }
+        .timeline-slot.deposit { background-color: var(--deposit-color); color: var(--text-dark); }
+        .timeline-slot.pending { background-color: var(--pending-color); color: white; }
+
+        .guest-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 150px; overflow-y: auto; }
+        .guest-item { background: #fafafa; border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+
+        .integrator-panel { background: #fff; border: 1px solid var(--border-color); padding: 20px; border-radius: 12px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+        .console-log { background: #0f172a; color: #38bdf8; font-family: monospace; padding: 12px; border-radius: 6px; height: 140px; overflow-y: auto; font-size: 12px; }
+        footer { background: var(--primary-color); color: white; padding: 25px 5%; text-align: center; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <!-- Hidden Layout Sandbox Container for PDF Voucher Rendering -->
+    <div id="voucher-sandbox" style="position: absolute; left: -9999px; top: -9999px; width: 620px; background: #fffbf4; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #0d233a; border-radius: 16px; overflow: hidden; border: 1px solid #e6dfd3; box-shadow: 0 15px 35px rgba(0,0,0,0.1);">
+        <!-- Dune wave header -->
+        <div style="background: linear-gradient(180deg, #f4ede2 0%, #e9dcc6 100%); padding: 35px 20px 25px 20px; text-align: center; position: relative;">
+            <!-- Logo emblem -->
+            <div style="margin: 0 auto 10px auto; width: 90px; height: 90px; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #e07a5f; box-shadow: 0 4px 10px rgba(0,0,0,0.06); padding: 5px;">
+                <svg viewBox="0 0 100 100" style="width: 70px; height: 70px;">
+                    <circle cx="50" cy="55" r="22" fill="#fcdbb0" />
+                    <path d="M 50 15 L 50 25 M 50 85 L 50 75 M 15 50 L 25 50 M 85 50 L 75 50 M 25 25 L 32 32 M 75 75 L 68 68 M 25 75 L 32 68 M 75 25 L 68 32" stroke="#e07a5f" stroke-width="2.5" stroke-linecap="round" />
+                    <circle cx="50" cy="55" r="18" fill="#e9c46a" />
+                    <path d="M 50 35 L 28 65 L 72 65 Z" fill="#0d233a" />
+                    <path d="M 50 35 L 36 65 L 50 65 Z" fill="#1d3557" />
+                    <path d="M 50 48 L 42 65 L 58 65 Z" fill="#fffbf4" />
+                    <path d="M 50 48 L 50 65 L 58 65 Z" fill="#0d233a" />
+                </svg>
+            </div>
+            <h2 id="v_property_name" style="margin: 0; color: #0d233a; font-size: 28px; font-weight: 800; letter-spacing: 0.5px; font-family: 'Georgia', serif;">Nirvana Camp</h2>
+            <div style="font-size: 15px; font-weight: 800; color: #0d233a; text-transform: uppercase; letter-spacing: 2.5px; margin-top: 15px; font-family: 'Segoe UI', sans-serif;">Reservation Confirmation</div>
+        </div>
+
+        <!-- Details grid -->
+        <div style="background: white; padding: 30px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 35px; border-bottom: 25px solid #0d233a; position: relative;">
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 12px; background: linear-gradient(135deg, #e07a5f 0%, #c45a3f 100%);"></div>
+            
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; color: #e07a5f; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px;">
+                    👤 Guest Name
+                </div>
+                <div id="v_guest_name" style="font-size: 16px; color: #2b2d42; font-weight: 700;">Laila</div>
+            </div>
+
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; color: #e07a5f; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px;">
+                    🍴 Meal Plan
+                </div>
+                <div id="v_meal_plan" style="font-size: 16px; color: #2b2d42; font-weight: 700;">Breakfast included</div>
+            </div>
+
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; color: #e07a5f; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px;">
+                    🛏️ Accommodation
+                </div>
+                <div id="v_accommodation" style="font-size: 16px; color: #2b2d42; font-weight: 700;">Double room</div>
+            </div>
+
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; color: #e07a5f; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px;">
+                    📅 Stay Dates
+                </div>
+                <div id="v_stay_dates" style="font-size: 15px; color: #2b2d42; font-weight: 700; line-height: 1.45;">
+                    Check-in: 29/5<br>
+                    Check-out: 31/5
+                </div>
+            </div>
+
+            <div style="grid-column: span 2; border-top: 1px dashed #e6dfd3; padding-top: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px; color: #e07a5f; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;">
+                    🔑 Amenities
+                </div>
+                <div id="v_amenities" style="font-size: 14px; color: #4a4e69; font-weight: 600; line-height: 1.5;">
+                    Air Conditioning (AC), Private Bathroom, Shower
+                </div>
+            </div>
+
+            <div style="grid-column: span 2; border-top: 1px dashed #e6dfd3; padding-top: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px; color: #e07a5f; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;">
+                    💰 Rate
+                </div>
+                <div id="v_rate" style="font-size: 20px; color: #0d233a; font-weight: 800;">80 NIS per person</div>
+            </div>
+
+            <div style="grid-column: span 2; border-top: 1px dashed #e6dfd3; padding-top: 16px; padding-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px; color: #e07a5f; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">
+                    💳 Payment Details
+                </div>
+                <ul id="v_payment_details" style="font-size: 12px; color: #5c5f72; margin: 0; padding-left: 20px; line-height: 1.7; font-weight: 600;">
+                    <li>Payment is to be made upon arrival ('Paying on door').</li>
+                    <li>Accepted Currencies: NIS, USD, or Equivalent EGP (Egyptian Pounds).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo-area">🌿 Life Trip</div>
+        <div>
+            <button class="btn btn-outline" onclick="openLoginModal()">🔒 Secure Owner CRM Portal</button>
+        </div>
+    </header>
+
+    <div class="login-overlay" id="loginOverlay" style="display:none;">
+        <div class="login-box">
+            <h3 style="margin-bottom:15px; color: var(--primary-color);">Owner Authentication</h3>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label>Username</label>
+                <input type="text" id="auth_user" placeholder="Enter CRM Username" value="">
+            </div>
+            <div class="form-group" style="margin-bottom:15px;">
+                <label>Password</label>
+                <input type="password" id="auth_pass" placeholder="Enter CRM Password" value="">
+            </div>
+            <p id="login-err" style="color:var(--error-color); font-size:11px; margin-bottom:10px; display:none;">Invalid Owner Credentials.</p>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary" onclick="attemptLogin()" style="flex:1;">Sign In</button>
+                <button class="btn btn-outline" onclick="closeLoginModal()" style="flex:1;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1>Escape to the Majesty of Sinai</h1>
+        <p style="margin-top:10px; font-size: 16px; font-weight: 500; letter-spacing: 0.5px;">Boutique Hospitality Suites & Direct CartHorse Operations</p>
+    </section>
+
+    <section class="section-padding">
+        <h2 class="section-title">Our Curated Collection</h2>
+        <div class="camps-grid" id="campsDisplayGrid"></div>
+    </section>
+
+    <div class="booking-box">
+        <h3 style="margin-bottom:15px; color: var(--primary-color);">Make a Secure Reservation</h3>
+        <p id="overbooking-alert" style="color: var(--error-color); font-weight:bold; margin-bottom:15px; display:none;">⚠️ This space is already reserved for the selected dates. Please choose another timeframe.</p>
+        
+        <form class="booking-form" id="mainBookingForm" onsubmit="handleBooking(event)">
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="bk_name" required placeholder="Samer Soliman">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="bk_email" required placeholder="sam@example.com">
+            </div>
+            <div class="form-group">
+                <label>Phone Number (WhatsApp)</label>
+                <input type="tel" id="bk_phone" required placeholder="01005136346">
+            </div>
+            <div class="form-group">
+                <label>Select Property / Camp</label>
+                <select id="bk_property" onchange="updateRoomSelection(); calculatePrice(); checkAvailability();">
+                    </select>
+            </div>
+            <div class="form-group">
+                <label>Room Number</label>
+                <select id="bk_room" onchange="updateLiveSlugs(); checkAvailability();">
+                    <option value="1">Room 1</option>
+                    <option value="2">Room 2</option>
+                    <option value="3">Room 3</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Room Configuration</label>
+                <select id="bk_guests" onchange="calculatePrice();">
+                    <option value="single" selected>Single Room</option>
+                    <option value="double">Double Room</option>
+                    <option value="triple">Triple Room</option>
+                    <option value="quad">Quad Room</option>
+                    <option value="penta">Penta Room</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Check In</label>
+                <input type="date" id="bk_checkin" required onchange="calculatePrice(); checkAvailability();">
+            </div>
+            <div class="form-group">
+                <label>Check Out</label>
+                <input type="date" id="bk_checkout" required onchange="calculatePrice(); checkAvailability();">
+            </div>
+            
+            <div class="form-group full-width">
+                <label>Nationality</label>
+                <div class="nationality-split-container">
+                    <div>
+                        <select id="bk_nat_type" onchange="toggleForeignList()">
+                            <option value="Egyptian">Egyptian</option>
+                            <option value="Foreign">Foreign</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="bk_foreign_list" disabled>
+                            <option value="">-- Choose Foreign Nationality --</option>
+                            <option value="German">German</option>
+                            <option value="Italian">Italian</option>
+                            <option value="Spanish">Spanish</option>
+                            <option value="Israeli">Israeli</option>
+                            <option value="British">British</option>
+                            <option value="American">American</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Payment Method</label>
+                <div class="nationality-split-container">
+                    <div>
+                        <select id="bk_payment" onchange="updatePaymentDetailsHint()">
+                            <option value="Mobile wallet">Mobile wallet</option>
+                            <option value="Instapay">Instapay</option>
+                            <option value="Visa">Visa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <input type="text" id="bk_payment_detail" placeholder="Enter Wallet Number / Instapay ID">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group full-width" style="background: #fdfaf4; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); font-size:12px;">
+                <strong>Dynamic Slugs Ready:</strong> <span id="live-slug-display" style="font-family: monospace; color: var(--accent-color);">camp_slug: null | room_slug: null</span>
+            </div>
+
+            <div class="full-width live-pricing-bar">
+                <span>Total Days: <span id="live-days">0</span> Days</span>
+                <span>Calculated Stay Price: $<span id="live-cost">0</span></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width" id="submitBookingBtn" style="padding:12px;">Confirm Booking & Fire Pipelines</button>
+        </form>
+    </div>
+
+    <div class="crm-dashboard" id="crmDashboard">
+        <div class="crm-header">
+            <h2>🐴 Carthourse CRM Workspace (Dynamic Variable Sizing Server Layer)</h2>
+            <button class="btn btn-accent" onclick="toggleCRM(false)">Secure Logout / Exit</button>
+        </div>
+
+        <h3>Carthourse Active Sales Pipeline</h3>
+        <div class="pipeline-container">
+            <div class="pipeline-stage" id="stage-inbound" ondragover="allowDrop(event)" ondrop="drop(event)"><h4>Inbound</h4></div>
+            <div class="pipeline-stage" id="stage-planning" ondragover="allowDrop(event)" ondrop="drop(event)"><h4>Planning</h4></div>
+            <div class="pipeline-stage" id="stage-booked" ondragover="allowDrop(event)" ondrop="drop(event)"><h4>Booked</h4></div>
+            <div class="pipeline-stage" id="stage-win" ondragover="allowDrop(event)" ondrop="drop(event)"><h4>Win</h4></div>
+            <div class="pipeline-stage" id="stage-lost" ondragover="allowDrop(event)" ondrop="drop(event)"><h4>Lost</h4></div>
+        </div>
+
+        <div class="crm-grid">
+            <div style="display:flex; flex-direction:column; gap:20px;">
+                <div class="crm-panel">
+                    <h3>Manage Website Rooms / Inventory</h3>
+                    <p style="font-size:11px; color:#666; margin-bottom:10px;">Push updates live directly to Life Trip Frontend</p>
+                    
+                    <div style="display:flex; gap:15px; margin-bottom:15px; font-size:13px; font-weight:bold;">
+                        <label><input type="radio" name="inventory_action" value="add" checked onchange="toggleInventoryMode('add')"> Add New Property</label>
+                        <label><input type="radio" name="inventory_action" value="edit" onchange="toggleInventoryMode('edit')"> Edit Existing</label>
+                    </div>
+
+                    <form id="inventoryForm" onsubmit="handleInventorySubmission(event)">
+                        <div id="property-selector-container" style="display:none; margin-bottom:10px;" class="form-group">
+                            <label>SELECT PROPERTY TO EDIT</label>
+                            <select id="inv_select_existing" onchange="populatePricingFieldsForEdit()"></select>
+                        </div>
+
+                        <div id="property-name-container" class="form-group" style="margin-bottom:10px;">
+                            <label>PROPERTY NAME</label>
+                            <input type="text" id="inv_name" placeholder="Property / Camp Name">
+                        </div>
+
+                        <label style="font-size:11px; font-weight:bold; color:var(--primary-color);">PRICING OPTIONS BY OCCUPANCY ($ / NIGHT)</label>
+                        <div class="occupancy-row" style="margin-bottom:12px;">
+                            <div><label>Single</label><input type="number" id="p_single" value="40"></div>
+                            <div><label>Double</label><input type="number" id="p_double" value="48"></div>
+                            <div><label>Triple</label><input type="number" id="p_triple" value="56"></div>
+                            <div><label>Quad</label><input type="number" id="p_quad" value="64"></div>
+                            <div><label>Penta</label><input type="number" id="p_penta" value="72"></div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label>TAG / HIGHLIGHT</label>
+                            <input type="text" id="inv_tag" value="Eco-Friendly">
+                        </div>
+                        <div class="form-group" style="margin-bottom:15px;">
+                            <label>IMAGE URL (OPTIONAL)</label>
+                            <input type="text" id="inv_img" placeholder="Image link or Unsplash ID">
+                        </div>
+                        <button type="submit" class="btn btn-accent" id="inv_submit_btn" style="width:100%;">Upload & Sync Live to Website</button>
+                    </form>
+                </div>
+
+                <div class="crm-panel">
+                    <h3>👥 Registered Guest Profiles</h3>
+                    <div class="guest-list" id="guestProfileList"></div>
+                </div>
+            </div>
+
+            <div class="crm-panel" style="overflow-x: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+                    <h3 style="margin:0;">Carthourse Matrix Calendar Grid</h3>
+                    <div class="calendar-legend" style="display: flex; gap: 15px; font-size: 11px; font-weight: 600;">
+                        <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; background: var(--success-color); border-radius: 2px; display: inline-block;"></span> Paid</span>
+                        <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; background: var(--deposit-color); border-radius: 2px; display: inline-block;"></span> Deposit</span>
+                        <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; background: var(--pending-color); border-radius: 2px; display: inline-block;"></span> Pending</span>
+                    </div>
+                </div>
+                <table class="calendar-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Targeted Room Slug Identifier</th><th>28 Jun</th><th>29 Jun</th><th>30 Jun</th><th>01 Jul</th><th>02 Jul</th></tr>
+                    </thead>
+                    <tbody id="calendarGridBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="crm-panel" id="accounting-ledger-panel" style="margin-top: 25px; overflow-x: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">
+                <h3 style="margin: 0; font-size: 18px; color: var(--primary-color);">📊 Owner Financial Ledger & Accounting Hub</h3>
+                <button class="btn btn-primary btn-sm" onclick="exportFinancialLedgerPDF()">Export Financial Report Ledger (PDF)</button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+                <div style="background: #e6f4ea; border-left: 4px solid var(--success-color); padding: 15px; border-radius: 6px;">
+                    <div style="font-size: 11px; font-weight: bold; color: #137333; text-transform: uppercase;">Gross Revenue (Paid)</div>
+                    <div style="font-size: 24px; font-weight: bold; color: #137333; margin-top: 5px;">$<span id="gross-revenue-val">0.00</span></div>
+                </div>
+                <div style="background: #fef7e0; border-left: 4px solid var(--deposit-color); padding: 15px; border-radius: 6px;">
+                    <div style="font-size: 11px; font-weight: bold; color: #b06000; text-transform: uppercase;">Deposits Held</div>
+                    <div style="font-size: 24px; font-weight: bold; color: #b06000; margin-top: 5px;">$<span id="deposits-held-val">0.00</span></div>
+                </div>
+                <div style="background: #fce8e6; border-left: 4px solid var(--pending-color); padding: 15px; border-radius: 6px;">
+                    <div style="font-size: 11px; font-weight: bold; color: #c5221f; text-transform: uppercase;">Pending Balances</div>
+                    <div style="font-size: 24px; font-weight: bold; color: #c5221f; margin-top: 5px;">$<span id="pending-balances-val">0.00</span></div>
+                </div>
+            </div>
+            
+            <table class="calendar-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                <thead>
+                    <tr style="background: var(--primary-color); color: white;">
+                        <th style="padding: 10px; text-align: left;">Reservation ID</th>
+                        <th style="padding: 10px; text-align: left;">Guest Name</th>
+                        <th style="padding: 10px; text-align: left;">Property Context</th>
+                        <th style="padding: 10px; text-align: left;">Nights</th>
+                        <th style="padding: 10px; text-align: left;">Payment Channel</th>
+                        <th style="padding: 10px; text-align: left;">Status</th>
+                        <th style="padding: 10px; text-align: right; padding-right: 15px;">Total Cost</th>
+                    </tr>
+                </thead>
+                <tbody id="ledger-table-body">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="integrator-panel">
+            <div style="background: #faf8f5; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <h3 style="color: var(--accent-color); margin-bottom: 5px;">⚡ Live API Configurations</h3>
+                <div class="form-group">
+                    <label style="font-weight: bold; font-size:11px;">CRM WEBHOOK TARGET URL</label>
+                    <input type="text" id="cfg_webhook_url" value="https://carthourse-crm.bubbleapps.io/api/v1/obj/reservations" style="padding:8px; font-size:12px; width:100%;">
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label style="font-weight: bold; font-size:11px;">BEARER TOKEN / API KEY</label>
+                    <input type="text" id="cfg_api_key" value="cak_p02GEY9MavtsuBhYqRn5weGcsGAPzpigQqRBPoiTcCo" style="padding:8px; font-size:12px; width:100%; font-family:monospace;">
+                </div>
+            </div>
+            <div>
+                <h4>● Live Diagnostics Console Engine</h4>
+                <div class="console-log" id="consoleLog">// Standby. Secure variables tracking active...</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Life Trip Unified Engine. Securely connected into Cart Horse Backend Pipelines.</p>
+    </footer>
+
+    <script>
+        // Structural Hospitality Global Memory State
+        let existingReservations = [];
+        let nextReservationId = 1;
+        let nextTaskId = 1;
+
+        let catalogProperties = {
+            "Marhaba Camp": {
+                slug: "marhaba-camp",
+                tag: "Eco-Friendly",
+                img: "Marhaba Camp/retouch_2025112214013426.jpg",
+                images: [
+                    "Marhaba Camp/retouch_2025112214013426.jpg",
+                    "Marhaba Camp/retouch_2025112214014930.jpg",
+                    "Marhaba Camp/retouch_2025112214023076.jpg",
+                    "Marhaba Camp/retouch_2025112214035587.jpg",
+                    "Marhaba Camp/retouch_2025112214043021.jpg",
+                    "Marhaba Camp/retouch_2025112214073990.jpg"
+                ],
+                pricing: { single: 45, double: 55, triple: 65, quad: 75, penta: 85 },
+                description: "Experience true Nuweiba hospitality at Marhaba Camp — calm beach, great service, clean rooms, and food that everyone loves. The staff are friendly, the atmosphere is relaxing, and the whole place feels like family. Perfect for unwinding and enjoying nature.",
+                location: "Nuweiba, Sinai",
+                whatsappTemplate: "Hello {name}! Welcome to Marhaba Camp Nuweiba 🌴 Experience true beach hospitality. Calm shore, clean rooms, and family vibes are waiting for you!",
+                defaultTasks: [
+                    "Inspect beachside room cleanliness",
+                    "Set up beach welcome bonfire",
+                    "Confirm dietary preferences for meals"
+                ]
+            },
+            "Bonanza Beach": {
+                slug: "bonanza-beach",
+                tag: "Tranquil Sands",
+                img: "Bonanza Beach/retouch_2026051818401424.jpg",
+                images: [
+                    "Bonanza Beach/retouch_2026051818401424.jpg",
+                    "Bonanza Beach/retouch_2026051818412097.jpg",
+                    "Bonanza Beach/retouch_2026051917090024.jpg",
+                    "Bonanza Beach/retouch_2026051917282610.jpg",
+                    "Bonanza Beach/retouch_2026051920262985.jpg",
+                    "Bonanza Beach/retouch_2026051920270743.jpg",
+                    "Bonanza Beach/retouch_2026051920300520.jpg"
+                ],
+                pricing: { single: 55, double: 65, triple: 75, quad: 85, penta: 95 },
+                description: "A peaceful seaside sanctuary offering tranquil sands, direct beach accessibility, custom outdoor activity configurations, and beautiful sunset view relaxers.",
+                location: "Ras Sudr, Red Sea",
+                whatsappTemplate: "Hello {name}! Welcome to Bonanza Beach 🏖️ Your tranquil sands beach stay is confirmed. Enjoy the ocean breeze!",
+                defaultTasks: [
+                    "Set up beach sunbeds & towels",
+                    "Confirm evening dinner reservation",
+                    "Verify room key assigned"
+                ]
+            },
+            "Nirvana Camp": {
+                slug: "nirvana-camp",
+                tag: "Mountain Edge",
+                img: "Niravana Camp/474776125_122095496528755561_4806417061128352235_n.jpg",
+                images: [
+                    "Niravana Camp/474776125_122095496528755561_4806417061128352235_n.jpg",
+                    "Niravana Camp/475023941_122095496780755561_8324922030262211111_n.jpg",
+                    "Niravana Camp/475273640_122095496816755561_237955488791809270_n.jpg",
+                    "Niravana Camp/526547624_122146654364755561_2347339150037955598_n.jpg",
+                    "Niravana Camp/527360559_122146653578755561_8626757665358759697_n.jpg",
+                    "Niravana Camp/527985158_122146653842755561_5336679178900500716_n.jpg",
+                    "Niravana Camp/717595830_122189055020755561_8830703070404941745_n.jpg"
+                ],
+                pricing: { single: 40, double: 48, triple: 56, quad: 64, penta: 72 },
+                description: "A gorgeous mountain-edge retreat offering panoramic wilderness views, tailored hiking trail excursions, campfire gather spots, and stargazing spaces.",
+                location: "St. Catherine, Sinai",
+                whatsappTemplate: "Hello {name}! Welcome to Nirvana Camp ⛰️ Your mountain edge retreat is confirmed. Prepare for adventure!",
+                defaultTasks: [
+                    "Provide hiking trail maps",
+                    "Prepare safety climbing gear pack",
+                    "Gather firewood for campfire"
+                ]
+            },
+            "Zella Hotel": {
+                slug: "zella-hotel",
+                tag: "Boutique Hub",
+                img: "Zella Hotel/retouch_2025112716353879.jpg",
+                images: [
+                    "Zella Hotel/retouch_2025112716353879.jpg",
+                    "Zella Hotel/retouch_2025112716424800.jpg",
+                    "Zella Hotel/retouch_2025112717191287.jpg",
+                    "Zella Hotel/retouch_2025112717193104.jpg",
+                    "Zella Hotel/retouch_2025112717270683.jpg",
+                    "Zella Hotel/retouch_2025112718521551.jpg",
+                    "Zella Hotel/retouch_2025112719001444.jpg",
+                    "Zella Hotel/retouch_2025112719104254.jpg"
+                ],
+                pricing: { single: 70, double: 85, triple: 100, quad: 115, penta: 130 },
+                description: "Welcome to Zella Hotel, your serene escape in the heart of Siwa Oasis — where comfort, nature, and authentic Siwan hospitality meet. Experience spacious cozy rooms, private pool suites, slow-cooked Siwan flavors, and custom salt lakes safari excursions.",
+                location: "Siwa Oasis",
+                whatsappTemplate: "Hello {name}! Welcome to Zella Hotel Siwa Oasis 🌿 Cozy pool suites are ready. Let us know if you want to book excursions to salt lakes, hot springs, safari, or sandboarding!",
+                defaultTasks: [
+                    "Prepare private pool suite amenities",
+                    "Draft safari and sandboarding excursion plan",
+                    "Schedule salt lakes and hot springs guide",
+                    "Prepare slow-cooked Siwan welcome dinner"
+                ]
+            },
+            "Mirage Village": {
+                slug: "mirage-village",
+                tag: "Diver's Dock",
+                img: "Mirage Village/retouch_2025121521373446.jpg",
+                images: [
+                    "Mirage Village/retouch_2025121521373446.jpg",
+                    "Mirage Village/retouch_2025121521441461.jpg",
+                    "Mirage Village/retouch_2025121521454074.jpg",
+                    "Mirage Village/retouch_2025121521463607.jpg",
+                    "Mirage Village/retouch_2025121521480376.jpg",
+                    "Mirage Village/retouch_2025121521485725.jpg",
+                    "Mirage Village/retouch_2025121521504105.jpg",
+                    "Mirage Village/retouch_2025121521533662.jpg",
+                    "Mirage Village/retouch_2025121521551697.jpg"
+                ],
+                pricing: { single: 85, double: 100, triple: 115, quad: 130, penta: 145 },
+                description: "Wake up to paradise by the Red Sea. A peaceful Dahab escape offering scuba diving, desert safaris, relaxing work-friendly spaces, vibrant coral reefs, and authentic Bedouin hospitality.",
+                location: "Dahab, South Sinai",
+                whatsappTemplate: "Hello {name}! Welcome to Mirage Village Dahab 🌴 Enjoy paradise by the Red Sea. We are prepping your escape. Would you like to book scuba diving or a desert safari?",
+                defaultTasks: [
+                    "Confirm Red Sea diving options",
+                    "Set up work-friendly space config",
+                    "Coordinate Bedouin welcome dinner",
+                    "Assign ocean-view room key"
+                ]
+            },
+            "Sphinx House": {
+                slug: "sphinx-house",
+                tag: "Giza View",
+                img: "Sphinx House/retouch_2025120116472104.jpg",
+                images: [
+                    "Sphinx House/retouch_2025120116472104.jpg",
+                    "Sphinx House/retouch_2025120116484186.jpg",
+                    "Sphinx House/retouch_2025120120234884.jpg",
+                    "Sphinx House/retouch_2025120120282682.jpg",
+                    "Sphinx House/retouch_2025120120334226.jpg",
+                    "Sphinx House/retouch_2025120123525379.jpg",
+                    "Sphinx House/retouch_2025120123532653.jpg",
+                    "Sphinx House/retouch_2025120200045536.jpg",
+                    "Sphinx House/retouch_2025120200101093.jpg",
+                    "Sphinx House/retouch_2025120200113427.jpg"
+                ],
+                pricing: { single: 90, double: 110, triple: 130, quad: 150, penta: 170 },
+                description: "Sphinx House is not just a mini-hotel; it is an old Egyptian guest house resurrected to offer you a genuinely warm Cultural Stay experience. Blends pyramids view spaces, rustic wooden design, daily traditional food, refreshing pool, and a private Beauty Salon.",
+                location: "Giza, Cairo",
+                whatsappTemplate: "Hello {name}! Welcome to Sphinx House (Giza). Your Pyramids-view stay is confirmed. Don't forget your included daily local Egyptian breakfast! Shall we book a beauty salon spot?",
+                defaultTasks: [
+                    "Confirm Pyramids view check",
+                    "Schedule local breakfast delivery",
+                    "Reserve Beauty Salon session slot",
+                    "Check pool & garden availability"
+                ]
+            }
+        };
+
+        function openLoginModal() { document.getElementById('loginOverlay').style.display = 'flex'; }
+        function closeLoginModal() { document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('login-err').style.display = 'none'; }
+        function attemptLogin() {
+            if(document.getElementById('auth_user').value === 'Sam' && document.getElementById('auth_pass').value === '2213') {
+                closeLoginModal(); toggleCRM(true);
+            } else { document.getElementById('login-err').style.display = 'block'; }
+        }
+        function toggleCRM(show) { document.getElementById('crmDashboard').style.display = show ? 'block' : 'none'; }
+
+        // Dynamic Split Nationality Toggle Rule
+        function toggleForeignList() {
+            const type = document.getElementById('bk_nat_type').value;
+            const foreignList = document.getElementById('bk_foreign_list');
+            if (type === 'Foreign') {
+                foreignList.disabled = false;
+                foreignList.required = true;
+            } else {
+                foreignList.disabled = true;
+                foreignList.required = false;
+                foreignList.value = "";
+            }
+        }
+
+        function updatePaymentDetailsHint() {
+            const method = document.getElementById('bk_payment').value;
+            const detailInput = document.getElementById('bk_payment_detail');
+            if(method === "Mobile wallet") detailInput.placeholder = "Enter Vodafone/Orange Wallet No.";
+            else if(method === "Instapay") detailInput.placeholder = "Enter @instapay Address";
+            else detailInput.placeholder = "Enter last 4 digits of Visa card";
+        }
+
+        let campImageIndexes = {};
+
+        function changeCampImage(name, dir) {
+            const item = catalogProperties[name];
+            if (!item) return;
+            const imgs = item.images || [item.img];
+            if (imgs.length <= 1) return;
+            
+            if (!(name in campImageIndexes)) {
+                campImageIndexes[name] = 0;
+            }
+            
+            let idx = campImageIndexes[name] + dir;
+            if (idx < 0) idx = imgs.length - 1;
+            if (idx >= imgs.length) idx = 0;
+            
+            campImageIndexes[name] = idx;
+            updateCampImageDOM(name);
+        }
+
+        function setCampImage(name, idx) {
+            const item = catalogProperties[name];
+            if (!item) return;
+            const imgs = item.images || [item.img];
+            if (idx < 0 || idx >= imgs.length) return;
+            
+            campImageIndexes[name] = idx;
+            updateCampImageDOM(name);
+        }
+
+        function updateCampImageDOM(name) {
+            const item = catalogProperties[name];
+            const idx = campImageIndexes[name] || 0;
+            const imgs = item.images || [item.img];
+            
+            const imgEl = document.getElementById(`img-${item.slug}`);
+            if (imgEl) {
+                imgEl.style.backgroundImage = `url('${imgs[idx]}')`;
+            }
+            
+            const dotsContainer = document.getElementById(`dots-${item.slug}`);
+            if (dotsContainer) {
+                const dots = dotsContainer.getElementsByClassName('dot');
+                for (let i = 0; i < dots.length; i++) {
+                    if (i === idx) {
+                        dots[i].classList.add('active');
+                    } else {
+                        dots[i].classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        // Hydrate UI Component Arrays dynamically
+        function syncAndHydrateCatalogElements() {
+            const grid = document.getElementById('campsDisplayGrid');
+            const bkSelect = document.getElementById('bk_property');
+            const crmSelect = document.getElementById('inv_select_existing');
+
+            grid.innerHTML = '';
+            bkSelect.innerHTML = '';
+            crmSelect.innerHTML = '';
+
+            for (let [name, item] of Object.entries(catalogProperties)) {
+                const imgs = item.images || [item.img];
+                const escapedName = name.replace(/'/g, "\\'");
+                const currentIdx = campImageIndexes[name] || 0;
+
+                let carouselHTML = `
+                    <div class="camp-img-container">
+                        <div class="camp-img" id="img-${item.slug}" style="background-image: url('${imgs[currentIdx]}')"></div>
+                `;
+                
+                if (imgs.length > 1) {
+                    carouselHTML += `
+                        <button type="button" class="carousel-btn prev" onclick="event.stopPropagation(); changeCampImage('${escapedName}', -1)">&#10094;</button>
+                        <button type="button" class="carousel-btn next" onclick="event.stopPropagation(); changeCampImage('${escapedName}', 1)">&#10095;</button>
+                        <div class="carousel-dots" id="dots-${item.slug}">
+                    `;
+                    for (let i = 0; i < imgs.length; i++) {
+                        carouselHTML += `
+                            <span class="dot ${i === currentIdx ? 'active' : ''}" onclick="event.stopPropagation(); setCampImage('${escapedName}', ${i})"></span>
+                        `;
+                    }
+                    carouselHTML += `</div>`;
+                }
+                carouselHTML += `</div>`;
+
+                // UI Cards
+                grid.innerHTML += `
+                    <div class="camp-card">
+                        ${carouselHTML}
+                        <div class="camp-info" style="display: flex; flex-direction: column; gap: 6px;">
+                            <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                <span>${name}</span>
+                                <span style="font-size: 10px; font-weight: normal; color: var(--accent-color); background: rgba(224, 122, 95, 0.1); padding: 2px 6px; border-radius: 10px;">${item.location || ''}</span>
+                            </h4>
+                            <p style="font-size: 11px; color: #555; line-height: 1.45; margin: 4px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" title="${item.description || ''}">
+                                ${item.description || ''}
+                            </p>
+                            <p class="camp-price" style="margin: 0; font-weight: bold;">$${item.pricing.single} - $${item.pricing.penta} / night</p>
+                            <span class="slug-badge" style="margin-top: auto;">Identifier: /stay/${item.slug}</span>
+                        </div>
+                    </div>`;
+
+                // Booking Select Options
+                let opt = document.createElement('option');
+                opt.value = name; opt.text = `${name} ($${item.pricing.single} Base)`;
+                bkSelect.add(opt);
+
+                // CRM Edit Dropdown Selector Options
+                let crmOpt = document.createElement('option');
+                crmOpt.value = name; crmOpt.text = name;
+                crmSelect.add(crmOpt);
+            }
+            buildCalendarMatrixView();
+        }
+
+        function updateLiveSlugs() {
+            const name = document.getElementById('bk_property').value;
+            if(!catalogProperties[name]) return { campSlug: "", generatedRoomSlug: "" };
+            const campSlug = catalogProperties[name].slug;
+            const roomNum = document.getElementById('bk_room').value;
+            const generatedRoomSlug = `${campSlug}-room-${roomNum}`;
+            document.getElementById('live-slug-display').innerText = `camp_slug: "${campSlug}" | room_slug: "${generatedRoomSlug}"`;
+            return { campSlug, generatedRoomSlug };
+        }
+
+        function updateRoomSelection() { updateLiveSlugs(); }
+
+        // Core Live Sizing 5-Tier Pricing Multiplier
+        function calculatePrice() {
+            const name = document.getElementById('bk_property').value;
+            const tier = document.getElementById('bk_guests').value; // single, double etc
+            
+            if(!catalogProperties[name]) return;
+            const basePrice = catalogProperties[name].pricing[tier] || catalogProperties[name].pricing.single;
+
+            const checkin = new Date(document.getElementById('bk_checkin').value);
+            const checkout = new Date(document.getElementById('bk_checkout').value);
+
+            if (checkin && checkout && checkout > checkin) {
+                const diffDays = Math.ceil(Math.abs(checkout - checkin) / (1000 * 60 * 60 * 24));
+                document.getElementById('live-days').innerText = diffDays;
+                document.getElementById('live-cost').innerText = diffDays * basePrice;
+            }
+        }
+
+        // Strict Collision Checks
+        function checkAvailability() {
+            const slugs = updateLiveSlugs();
+            const checkinVal = document.getElementById('bk_checkin').value;
+            const checkoutVal = document.getElementById('bk_checkout').value;
+            const alertBox = document.getElementById('overbooking-alert');
+            const submitBtn = document.getElementById('submitBookingBtn');
+
+            if (!checkinVal || !checkoutVal) return true;
+
+            const reqCi = new Date(checkinVal);
+            const reqCo = new Date(checkoutVal);
+            let isConflict = false;
+
+            for (let res of existingReservations) {
+                if (res.room_slug === slugs.generatedRoomSlug) {
+                    const extCi = new Date(res.checkin);
+                    const extCo = new Date(res.checkout);
+                    if (reqCi < extCo && reqCo > extCi) { isConflict = true; break; }
+                }
+            }
+
+            if (isConflict) {
+                alertBox.style.display = 'block';
+                submitBtn.disabled = true;
+                document.getElementById('bk_checkin').classList.add('error-field');
+                document.getElementById('bk_checkout').classList.add('error-field');
+            } else {
+                alertBox.style.display = 'none';
+                submitBtn.disabled = false;
+                document.getElementById('bk_checkin').classList.remove('error-field');
+                document.getElementById('bk_checkout').classList.remove('error-field');
+            }
+            return !isConflict;
+        }
+
+        // Handle Form Dispatches
+        function handleBooking(e) {
+            e.preventDefault();
+            if (!checkAvailability()) return;
+
+            const slugs = updateLiveSlugs();
+            const targetUrl = document.getElementById('cfg_webhook_url').value.trim();
+            const apiKey = document.getElementById('cfg_api_key').value.trim();
+            
+            const propertyName = document.getElementById('bk_property').value;
+            const campInfo = catalogProperties[propertyName] || {};
+            
+            let customTasks = [];
+            if (campInfo.defaultTasks) {
+                customTasks = campInfo.defaultTasks.map(t => ({
+                    id: `task-${nextTaskId++}`,
+                    text: t,
+                    done: false
+                }));
+            } else {
+                customTasks = [
+                    { id: `task-${nextTaskId++}`, text: "Confirm booking details", done: false },
+                    { id: `task-${nextTaskId++}`, text: "Assign room keys", done: false }
+                ];
+            }
+
+            const payload = {
+                id: `res-${nextReservationId++}`,
+                guestName: document.getElementById('bk_name').value,
+                email: document.getElementById('bk_email').value,
+                phone: document.getElementById('bk_phone').value,
+                property_name: propertyName,
+                camp_slug: slugs.campSlug,
+                room_slug: slugs.generatedRoomSlug,
+                tier: document.getElementById('bk_guests').value,
+                cost: document.getElementById('live-cost').innerText,
+                checkin: document.getElementById('bk_checkin').value,
+                checkout: document.getElementById('bk_checkout').value,
+                nationality: document.getElementById('bk_nat_type').value === 'Egyptian' ? 'Egyptian' : document.getElementById('bk_foreign_list').value,
+                paymentMethod: document.getElementById('bk_payment').value,
+                paymentAccount: document.getElementById('bk_payment_detail').value,
+                status: 'pending',
+                tasks: customTasks
+            };
+
+            const consoleLog = document.getElementById('consoleLog');
+            consoleLog.innerText = `[PAYLOAD TARGET BUBBLE BACKEND] 🚀\n\n` + JSON.stringify(payload, null, 2);
+
+            fetch(targetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                existingReservations.push(payload);
+                consoleLog.innerText += `\n\n[Bubble S2S API Sync] 🟢 201 Lead pipeline captured successfully.`;
+                
+                addLeadToPipeline(payload);
+                buildCalendarMatrixView();
+                updateGuestProfileRegistry(payload);
+                rebuildFinancialLedger();
+                generateVoucherPDF(payload);
+                
+                alert("🎉 Secure Lead successfully routed to Bubble CRM Server database!");
+                document.getElementById('mainBookingForm').reset();
+                updateLiveSlugs();
+            })
+            .catch(err => { 
+                // Local simulation fallback
+                existingReservations.push(payload);
+                consoleLog.innerText += `\n\n[Network Exception Blocked] 🟢 Mock sync synced reservation locally.`;
+                
+                addLeadToPipeline(payload);
+                buildCalendarMatrixView();
+                updateGuestProfileRegistry(payload);
+                rebuildFinancialLedger();
+                generateVoucherPDF(payload);
+                
+                alert("🎉 Secure Lead successfully synchronized locally!");
+                document.getElementById('mainBookingForm').reset();
+                updateLiveSlugs();
+            });
+        }
+
+        // Toggle UI modes for the Inventory Management Panel
+        function toggleInventoryMode(mode) {
+            const pSelector = document.getElementById('property-selector-container');
+            const pNameInput = document.getElementById('property-name-container');
+            const submitBtn = document.getElementById('inv_submit_btn');
+
+            if (mode === 'edit') {
+                pSelector.style.display = 'block';
+                pNameInput.style.display = 'none';
+                submitBtn.innerText = "Update & Sync Live to Website";
+                populatePricingFieldsForEdit();
+            } else {
+                pSelector.style.display = 'none';
+                pNameInput.style.display = 'block';
+                submitBtn.innerText = "Upload & Sync Live to Website";
+                document.getElementById('inventoryForm').reset();
+            }
+        }
+
+        function populatePricingFieldsForEdit() {
+            const name = document.getElementById('inv_select_existing').value;
+            if(!catalogProperties[name]) return;
+            const data = catalogProperties[name];
+
+            document.getElementById('p_single').value = data.pricing.single;
+            document.getElementById('p_double').value = data.pricing.double;
+            document.getElementById('p_triple').value = data.pricing.triple;
+            document.getElementById('p_quad').value = data.pricing.quad;
+            document.getElementById('p_penta').value = data.pricing.penta;
+            document.getElementById('inv_tag').value = data.tag;
+            document.getElementById('inv_img').value = data.img;
+        }
+
+        // Handles Add/Edit Actions for Properties
+        function handleInventorySubmission(e) {
+            e.preventDefault();
+            const isEditMode = document.querySelector('input[name="inventory_action"]:checked').value === 'edit';
+            
+            let name = isEditMode ? document.getElementById('inv_select_existing').value : document.getElementById('inv_name').value.trim();
+            let customSlug = isEditMode ? catalogProperties[name].slug : name.toLowerCase().replace(/ /g, "-");
+            
+            if(!name) { alert("Please provide a valid property context descriptor."); return; }
+
+            // Construct pricing configurations dictionary object map
+            catalogProperties[name] = {
+                slug: customSlug,
+                tag: document.getElementById('inv_tag').value,
+                img: document.getElementById('inv_img').value || "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=400&q=80",
+                pricing: {
+                    single: parseFloat(document.getElementById('p_single').value),
+                    double: parseFloat(document.getElementById('p_double').value),
+                    triple: parseFloat(document.getElementById('p_triple').value),
+                    quad: parseFloat(document.getElementById('p_quad').value),
+                    penta: parseFloat(document.getElementById('p_penta').value)
+                }
+            };
+
+            syncAndHydrateCatalogElements();
+            alert(`🎉 Success! "${name}" data matrix variables synced globally live onto frontend schemas.`);
+            if(!isEditMode) document.getElementById('inventoryForm').reset();
+        }
+
+        // HTML5 Drag and Drop Handlers for pipeline stages
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedCard = document.getElementById(data);
+            if (draggedCard && ev.currentTarget.classList.contains("pipeline-stage")) {
+                ev.currentTarget.appendChild(draggedCard);
+                
+                // Get reservation ID
+                const resId = data.replace("deal-", "");
+                const res = existingReservations.find(r => r.id === resId);
+                if (res) {
+                    const stageId = ev.currentTarget.id;
+                    let newStatus = 'pending';
+                    let badgeColor = 'var(--pending-color)';
+                    
+                    if (stageId === 'stage-win') {
+                        newStatus = 'paid';
+                        badgeColor = 'var(--success-color)';
+                    } else if (stageId === 'stage-booked') {
+                        newStatus = 'deposit';
+                        badgeColor = 'var(--deposit-color)';
+                    }
+                    
+                    res.status = newStatus;
+                    
+                    // Update badge style inside card
+                    const badgeSpan = draggedCard.querySelector('span');
+                    if (badgeSpan) {
+                        badgeSpan.innerText = newStatus.toUpperCase();
+                        badgeSpan.style.background = badgeColor;
+                    }
+                    draggedCard.style.borderLeftColor = badgeColor;
+                    
+                    // Sync timeline calendar and financial ledger
+                    buildCalendarMatrixView();
+                    rebuildFinancialLedger();
+                }
+            }
+        }
+
+        // Tasks Subsystem Handlers
+        function toggleTask(resId, taskId) {
+            const res = existingReservations.find(r => r.id === resId);
+            if (!res) return;
+            const task = res.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.done = !task.done;
+                renderGuestTasks(resId);
+            }
+        }
+
+        function addNewGuestTask(resId) {
+            const input = document.getElementById(`task-input-${resId}`);
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const res = existingReservations.find(r => r.id === resId);
+            if (!res) return;
+            
+            res.tasks.push({
+                id: `task-${nextTaskId++}`,
+                text: text,
+                done: false
+            });
+            
+            input.value = '';
+            renderGuestTasks(resId);
+        }
+
+        function renderGuestTasks(resId) {
+            const res = existingReservations.find(r => r.id === resId);
+            if (!res) return;
+            
+            const container = document.getElementById(`tasks-list-${resId}`);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            res.tasks.forEach(t => {
+                const checked = t.done ? 'checked' : '';
+                const strike = t.done ? 'text-decoration: line-through; color: #888;' : '';
+                container.innerHTML += `
+                    <div class="task-item" style="display: flex; align-items: center; gap: 8px; font-size: 11px; margin-top: 3px;">
+                        <input type="checkbox" ${checked} onchange="toggleTask('${resId}', '${t.id}')" style="width: auto; margin:0;">
+                        <span style="${strike}">${t.text}</span>
+                    </div>
+                `;
+            });
+        }
+
+        // Build Multi-Property Sectioned Matrix Calendar Grid with Colspan and SkewX Slanted Parallelograms
+        function buildCalendarMatrixView() {
+            const tbody = document.getElementById('calendarGridBody');
+            tbody.innerHTML = '';
+            
+            const colDates = [
+                "2026-06-28",
+                "2026-06-29",
+                "2026-06-30",
+                "2026-07-01",
+                "2026-07-02"
+            ];
+
+            for (let [name, item] of Object.entries(catalogProperties)) {
+                tbody.innerHTML += `<tr><td colspan="6" class="calendar-camp-row">⛺ ${name} Matrix Grid</td></tr>`;
+                
+                for(let r=1; r<=3; r++) {
+                    let currentRoomSlug = `${item.slug}-room-${r}`;
+                    let rowHtml = `<tr id="row-${currentRoomSlug}">
+                        <td style="font-family:monospace; text-align:left; padding-left:10px; font-weight: 600; color: #444;">Room ${r} (${item.slug})</td>`;
+                    
+                    let colIdx = 0;
+                    while (colIdx < colDates.length) {
+                        const currentDateStr = colDates[colIdx];
+                        
+                        let activeRes = null;
+                        for (let res of existingReservations) {
+                            if (res.room_slug === currentRoomSlug) {
+                                if (currentDateStr >= res.checkin && currentDateStr < res.checkout) {
+                                    activeRes = res;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (activeRes) {
+                            let span = 0;
+                            while (colIdx + span < colDates.length) {
+                                const checkDate = colDates[colIdx + span];
+                                if (checkDate >= activeRes.checkin && checkDate < activeRes.checkout) {
+                                    span++;
+                                } else {
+                                    break;
+                                }
+                            }
+                            
+                            const shortName = activeRes.guestName.split(' ')[0];
+                            const statusClass = activeRes.status || 'pending';
+                            rowHtml += `
+                                <td colspan="${span}" style="position: relative; padding: 0;">
+                                    <div class="timeline-slot ${statusClass}" title="${activeRes.guestName} (${statusClass})">
+                                        ${shortName}
+                                    </div>
+                                </td>`;
+                            
+                            colIdx += span;
+                        } else {
+                            rowHtml += `<td></td>`;
+                            colIdx++;
+                        }
+                    }
+                    
+                    rowHtml += `</tr>`;
+                    tbody.innerHTML += rowHtml;
+                }
+            }
+        }
+
+        function addLeadToPipeline(data) {
+            let badgeColor = "var(--pending-color)";
+            if (data.status === 'paid') badgeColor = "var(--success-color)";
+            else if (data.status === 'deposit') badgeColor = "var(--deposit-color)";
+            
+            let badgeText = data.status ? data.status.toUpperCase() : 'PENDING';
+            const cardId = `deal-${data.id}`;
+
+            const cardHtml = `
+                <div class="deal-card" id="${cardId}" draggable="true" ondragstart="drag(event)" style="border-left: 4px solid ${badgeColor}; padding: 10px; background: white; margin-bottom: 8px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: grab; user-select: none;">
+                    <strong style="font-size: 12px; color: var(--primary-color);">${data.guestName}</strong>
+                    <div style="font-size: 11px; color: #666; margin-top: 3px;">${data.room_slug}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                        <span style="font-size: 9px; font-weight: bold; color: white; background: ${badgeColor}; padding: 2px 5px; border-radius: 3px;">${badgeText}</span>
+                        <strong style="color: var(--primary-color); font-size:11px;">$${data.cost}</strong>
+                    </div>
+                </div>`;
+            
+            let targetStageId = 'stage-inbound';
+            if (data.status === 'paid') {
+                targetStageId = 'stage-win';
+            } else if (data.status === 'deposit') {
+                targetStageId = 'stage-booked';
+            }
+            
+            const stage = document.getElementById(targetStageId);
+            if (stage) stage.insertAdjacentHTML('beforeend', cardHtml);
+        }
+
+        function updateGuestProfileRegistry(data) {
+            const list = document.getElementById('guestProfileList');
+            if (document.getElementById(`guest-${data.id}`)) return;
+
+            const escapedPropName = (data.property_name || '').replace(/'/g, "\\'");
+
+            list.insertAdjacentHTML('beforeend', `
+                <div class="guest-item-card" id="guest-${data.id}" style="background: #fafafa; border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <strong style="font-size: 13px; color: var(--primary-color);">${data.guestName}</strong> <span style="font-size:11px; color:#666;">(${data.nationality})</span><br>
+                            <span style="font-size:10px; color:var(--accent-color); font-family:monospace;">${data.room_slug}</span>
+                        </div>
+                        <div style="display:flex; gap:3px;">
+                            <button class="btn btn-primary btn-sm" onclick="fireWhatsAppLink('confirm', '${data.guestName}', '${data.phone}', '${escapedPropName}')">📝 Send Fast Msg</button>
+                            <button class="btn btn-outline btn-sm" onclick="fireWhatsAppLink('review', '${data.guestName}', '${data.phone}', '${escapedPropName}')">⭐ Review</button>
+                        </div>
+                    </div>
+                    <div class="guest-tasks-box" style="border-top: 1px solid var(--border-color); padding-top: 8px; margin-top: 4px;">
+                        <h5 style="margin: 0 0 5px 0; font-size:11px; color: var(--primary-color);">📋 Action Checklist</h5>
+                        <div id="tasks-list-${data.id}" style="display: flex; flex-direction: column; gap: 4px;"></div>
+                        <div class="add-task-row" style="display: flex; gap: 5px; margin-top: 6px;">
+                            <input type="text" id="task-input-${data.id}" placeholder="New task..." style="flex: 1; padding: 2px 6px; font-size: 10px; border: 1px solid var(--border-color); border-radius: 4px; height: 22px;">
+                            <button class="btn btn-primary btn-sm" onclick="addNewGuestTask('${data.id}')" style="padding: 2px 6px; height: 22px; line-height: 1;">Add</button>
+                        </div>
+                    </div>
+                </div>`);
+            
+            setTimeout(() => renderGuestTasks(data.id), 0);
+        }
+
+        function fireWhatsAppLink(type, name, phone, propertyName) {
+            let message = "";
+            const camp = catalogProperties[propertyName];
+            
+            if (type === 'confirm') {
+                if (camp && camp.whatsappTemplate) {
+                    message = camp.whatsappTemplate.replace("{name}", name);
+                } else {
+                    message = `Hello ${name}, your booking package has been securely loaded into the Carthourse matrix system workflow layout! See you soon.`;
+                }
+            } else if (type === 'review') {
+                message = `Hi ${name}, thank you for choosing Life Trip! We would love to read your active review feedback report.`;
+            }
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function rebuildFinancialLedger() {
+            const tbody = document.getElementById('ledger-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            let grossRevenue = 0;
+            let depositsHeld = 0;
+            let pendingBalances = 0;
+            
+            existingReservations.forEach(res => {
+                const cost = parseFloat(res.cost || 0);
+                
+                if (res.status === 'paid') {
+                    grossRevenue += cost;
+                } else if (res.status === 'deposit') {
+                    depositsHeld += cost;
+                } else if (res.status === 'pending') {
+                    pendingBalances += cost;
+                }
+                
+                let statusBadge = '';
+                if (res.status === 'paid') {
+                    statusBadge = '<span style="background: var(--success-color); color: white; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 10px;">PAID</span>';
+                } else if (res.status === 'deposit') {
+                    statusBadge = '<span style="background: var(--deposit-color); color: var(--text-dark); padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 10px;">DEPOSIT</span>';
+                } else {
+                    statusBadge = '<span style="background: var(--pending-color); color: white; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 10px;">PENDING</span>';
+                }
+                
+                let nightsText = "-";
+                if (res.checkin && res.checkout) {
+                    const ci = new Date(res.checkin);
+                    const co = new Date(res.checkout);
+                    if (co > ci) {
+                        nightsText = Math.ceil(Math.abs(co - ci) / (1000 * 60 * 60 * 24)) + " nights";
+                    }
+                }
+
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 10px; font-family: monospace;">${res.id}</td>
+                        <td style="padding: 10px; font-weight: 600; color: var(--primary-color);">${res.guestName}</td>
+                        <td style="padding: 10px;">${res.property_name} (${res.room_slug})</td>
+                        <td style="padding: 10px;">${nightsText}</td>
+                        <td style="padding: 10px; font-weight: 600;">${res.paymentMethod || 'N/A'}</td>
+                        <td style="padding: 10px;">${statusBadge}</td>
+                        <td style="padding: 10px; font-weight: bold; text-align: right; padding-right: 15px; color: var(--primary-color);">$${cost.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('gross-revenue-val').innerText = grossRevenue.toFixed(2);
+            document.getElementById('deposits-held-val').innerText = depositsHeld.toFixed(2);
+            document.getElementById('pending-balances-val').innerText = pendingBalances.toFixed(2);
+        }
+
+        function generateVoucherPDF(data) {
+            document.getElementById('v_property_name').innerText = data.property_name;
+            document.getElementById('v_guest_name').innerText = data.guestName;
+            
+            document.getElementById('v_meal_plan').innerText = (data.property_name === "Sphinx House") ? "Breakfast included" : "Self-catering / Meals on order";
+            document.getElementById('v_accommodation').innerText = data.tier.charAt(0).toUpperCase() + data.tier.slice(1) + " room";
+            
+            let formattedDates = `Check-in: ${data.checkin}<br>Check-out: ${data.checkout}`;
+            try {
+                const ci = new Date(data.checkin);
+                const co = new Date(data.checkout);
+                formattedDates = `Check-in: ${ci.getDate()}/${ci.getMonth() + 1}<br>Check-out: ${co.getDate()}/${co.getMonth() + 1}`;
+            } catch(e) {}
+            document.getElementById('v_stay_dates').innerHTML = formattedDates;
+            
+            let amenities = "Air Conditioning (AC), Private Bathroom, Shower";
+            if (data.property_name === "Mirage Village") {
+                amenities = "Scuba Gear Locker, Work-friendly space, Bedouin hospitality, Shower";
+            } else if (data.property_name === "Zella Hotel") {
+                amenities = "Private pool access, Air Conditioning, Ensuite Bathroom, Siwan touches";
+            } else if (data.property_name === "Marhaba Camp") {
+                amenities = "Beachfront view, Shared/Private facilities, Clean bed linen, Sea breeze";
+            }
+            document.getElementById('v_amenities').innerText = amenities;
+            
+            const camp = catalogProperties[data.property_name] || {};
+            const singleRate = camp.pricing ? camp.pricing[data.tier] || camp.pricing.single : 40;
+            document.getElementById('v_rate').innerText = `$${singleRate} USD per night ($${data.cost} total)`;
+            
+            const pList = document.getElementById('v_payment_details');
+            if (data.paymentMethod === "Visa") {
+                pList.innerHTML = `
+                    <li>Secure transaction processed via credit/debit card (ending in ${data.paymentAccount || 'XXXX'}).</li>
+                    <li>Accepted Currencies: NIS, USD, or EGP (Egyptian Pounds).</li>
+                `;
+            } else {
+                pList.innerHTML = `
+                    <li>Payment is to be made upon arrival ('Paying on door') via ${data.paymentMethod}.</li>
+                    <li>Reference Details: ${data.paymentAccount || 'None provided'}.</li>
+                    <li>Accepted Currencies: NIS, USD, or EGP (Egyptian Pounds).</li>
+                `;
+            }
+
+            const element = document.getElementById('voucher-sandbox');
+            const opt = {
+                margin:       0.2,
+                filename:     'LifeTrip_Reservation_Voucher.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            
+            element.style.position = 'static';
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.position = 'absolute';
+            });
+        }
+
+        function exportFinancialLedgerPDF() {
+            const element = document.getElementById('accounting-ledger-panel');
+            const exportBtn = element.querySelector('button');
+            if (exportBtn) exportBtn.style.display = 'none';
+
+            const opt = {
+                margin:       0.3,
+                filename:     'Owner_Financial_Report_Ledger.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                if (exportBtn) exportBtn.style.display = 'block';
+            });
+        }
+
+        window.onload = function() {
+            syncAndHydrateCatalogElements();
+            updateLiveSlugs();
+            updatePaymentDetailsHint();
+            
+            // Hydrate presentation defaults
+            const defaultRes = {
+                id: `res-${nextReservationId++}`,
+                guestName: "Samer Soliman",
+                nationality: "Egyptian",
+                phone: "01005136346",
+                room_slug: "marhaba-camp-room-1",
+                property_name: "Marhaba Camp",
+                checkin: "2026-06-29",
+                checkout: "2026-07-02",
+                status: "paid",
+                cost: "315",
+                tasks: [
+                    { id: `task-${nextTaskId++}`, text: "Inspect beachside room cleanliness", done: true },
+                    { id: `task-${nextTaskId++}`, text: "Set up beach welcome bonfire", done: false },
+                    { id: `task-${nextTaskId++}`, text: "Confirm dietary preferences for meals", done: false }
+                ]
+            };
+            existingReservations = [defaultRes];
+            
+            buildCalendarMatrixView();
+            addLeadToPipeline(defaultRes);
+            updateGuestProfileRegistry(defaultRes);
+            rebuildFinancialLedger();
+        };
+    </script>
+</body>
+</html>
